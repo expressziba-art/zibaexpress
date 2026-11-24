@@ -13,6 +13,18 @@ class FirebasePhone {
   String _number = '';
   int _attempt = 0;
   Future<FirebaseAuth> _auth() async {
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        !const bool.fromEnvironment(
+          'IOS_FIREBASE_AVAILABLE',
+          defaultValue: true,
+        )) {
+      throw FirebaseAuthException(
+        code: 'operation-not-allowed',
+        message:
+            'Phone authentication needs the iOS Firebase configuration. Use email sign-in for this test build.',
+      );
+    }
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(
         options: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS

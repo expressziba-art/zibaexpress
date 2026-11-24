@@ -15,12 +15,14 @@ class SellerBusinessDashboard extends StatefulWidget {
     required this.onProducts,
     required this.onOrders,
     required this.onAddProduct,
+    this.loadDashboard,
   });
   final String storeName;
   final Json? store;
   final VoidCallback onProducts;
   final VoidCallback onOrders;
   final VoidCallback onAddProduct;
+  final Future<Map<String, dynamic>> Function()? loadDashboard;
   @override
   State<SellerBusinessDashboard> createState() =>
       _SellerBusinessDashboardState();
@@ -28,15 +30,20 @@ class SellerBusinessDashboard extends StatefulWidget {
 
 class _SellerBusinessDashboardState extends State<SellerBusinessDashboard> {
   late Future<Map<String, dynamic>> data = load();
-  Future<Map<String, dynamic>> load() async => Map<String, dynamic>.from(
-    await db
-        .rpc('seller_business_dashboard')
-        .timeout(const Duration(seconds: 25)),
-  );
+  Future<Map<String, dynamic>> load() async => widget.loadDashboard != null
+      ? await widget.loadDashboard!()
+      : Map<String, dynamic>.from(
+          await db
+              .rpc('seller_business_dashboard')
+              .timeout(const Duration(seconds: 25)),
+        );
 
   Future<void> refresh() async {
+    if (!mounted) return;
     final next = load();
-    setState(() => data = next);
+    setState(() {
+      data = next;
+    });
     try {
       await next;
     } catch (_) {

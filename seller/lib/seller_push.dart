@@ -16,6 +16,11 @@ class SellerPush {
   StreamSubscription<RemoteMessage>? opened;
   bool disposed = false;
   static Future<void> unregister() async {
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        const bool.fromEnvironment('IOS_FREE_DEVICE_TESTING')) {
+      return;
+    }
     if (Firebase.apps.isEmpty) return;
     try {
       if (defaultTargetPlatform == TargetPlatform.iOS) {
@@ -34,6 +39,11 @@ class SellerPush {
   }
 
   Future<void> start(String locale, void Function(String) open) async {
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        const bool.fromEnvironment('IOS_FREE_DEVICE_TESTING')) {
+      return;
+    }
     if (kIsWeb ||
         (defaultTargetPlatform != TargetPlatform.android &&
             defaultTargetPlatform != TargetPlatform.iOS)) {

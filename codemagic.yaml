@@ -97,3 +97,71 @@ workflows:
         beta_groups:
           - ZibaExpress Internal
         submit_to_app_store: false
+
+  ios-buyer-unsigned:
+    name: ZibaExpress Buyer – Free iPhone Testing
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    working_directory: mobile
+    environment:
+      flutter: 3.47.8
+      xcode: latest
+      cocoapods: default
+      groups:
+        - ziba-free-ios
+      vars:
+        APP_DIR: mobile
+        BUNDLE_ID: com.zibaexpress.zibaexpress
+        IPA_NAME: ZibaExpress-Buyer-unsigned.ipa
+    scripts:
+      - name: Prepare isolated free-device configuration
+        script: cd "$CM_BUILD_DIR" && python3 scripts/ci/prepare_unsigned_ios.py
+      - name: Resolve locked packages
+        script: flutter pub get --enforce-lockfile
+      - name: Analyze
+        script: flutter analyze
+      - name: Build unsigned ARM64 release
+        script: |
+          set -o pipefail
+          mkdir -p build/ios/logs
+          flutter build ios --release --no-codesign --dart-define-from-file=config/ci.ios.json 2>&1 | tee build/ios/logs/unsigned-build.log
+      - name: Package and validate unsigned IPA
+        script: bash "$CM_BUILD_DIR/scripts/ci/package_unsigned_ios.sh"
+    artifacts:
+      - mobile/build/ios/ipa/ZibaExpress-Buyer-unsigned.ipa
+      - mobile/build/ios/logs/*.log
+      - /tmp/xcodebuild_logs/*.log
+
+  ios-seller-unsigned:
+    name: ZibaExpress Seller – Free iPhone Testing
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    working_directory: seller
+    environment:
+      flutter: 3.47.8
+      xcode: latest
+      cocoapods: default
+      groups:
+        - ziba-free-ios
+      vars:
+        APP_DIR: seller
+        BUNDLE_ID: com.zibaexpress.zibaexpressSellers
+        IPA_NAME: ZibaExpress-Seller-unsigned.ipa
+    scripts:
+      - name: Prepare isolated free-device configuration
+        script: cd "$CM_BUILD_DIR" && python3 scripts/ci/prepare_unsigned_ios.py
+      - name: Resolve locked packages
+        script: flutter pub get --enforce-lockfile
+      - name: Analyze
+        script: flutter analyze
+      - name: Build unsigned ARM64 release
+        script: |
+          set -o pipefail
+          mkdir -p build/ios/logs
+          flutter build ios --release --no-codesign --dart-define-from-file=config/ci.ios.json 2>&1 | tee build/ios/logs/unsigned-build.log
+      - name: Package and validate unsigned IPA
+        script: bash "$CM_BUILD_DIR/scripts/ci/package_unsigned_ios.sh"
+    artifacts:
+      - seller/build/ios/ipa/ZibaExpress-Seller-unsigned.ipa
+      - seller/build/ios/logs/*.log
+      - /tmp/xcodebuild_logs/*.log

@@ -37,6 +37,11 @@ class PushService {
   StreamSubscription<RemoteMessage>? foreground;
   bool syncing = false;
   static Future<void> initialize() async {
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        const bool.fromEnvironment('IOS_FREE_DEVICE_TESTING')) {
+      return;
+    }
     if (kIsWeb ||
         (defaultTargetPlatform != TargetPlatform.android &&
             defaultTargetPlatform != TargetPlatform.iOS) ||
