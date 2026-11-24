@@ -26,8 +26,9 @@ class SellerPush {
         if (await FirebaseMessaging.instance.getAPNSToken() == null) return;
       }
       final token = await FirebaseMessaging.instance.getToken();
-      if (token != null)
+      if (token != null) {
         await db.rpc('remove_seller_push_device', params: {'p_token': token});
+      }
       await FirebaseMessaging.instance.deleteToken();
     } catch (_) {}
   }
@@ -35,8 +36,9 @@ class SellerPush {
   Future<void> start(String locale, void Function(String) open) async {
     if (kIsWeb ||
         (defaultTargetPlatform != TargetPlatform.android &&
-            defaultTargetPlatform != TargetPlatform.iOS))
+            defaultTargetPlatform != TargetPlatform.iOS)) {
       return;
+    }
     final owner = db.auth.currentUser?.id;
     try {
       await Firebase.initializeApp();
@@ -58,8 +60,9 @@ class SellerPush {
 
       void route(RemoteMessage message) {
         final id = message.data['notification_id'];
-        if (!disposed && db.auth.currentUser?.id == owner && id is String)
+        if (!disposed && db.auth.currentUser?.id == owner && id is String) {
           open(id);
+        }
       }
 
       tokens = FirebaseMessaging.instance.onTokenRefresh.listen(register);
@@ -68,8 +71,9 @@ class SellerPush {
       if (initial != null) route(initial);
       final permission = await FirebaseMessaging.instance.requestPermission();
       if (permission.authorizationStatus != AuthorizationStatus.authorized &&
-          permission.authorizationStatus != AuthorizationStatus.provisional)
+          permission.authorizationStatus != AuthorizationStatus.provisional) {
         return;
+      }
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         for (var attempt = 0; attempt < 10; attempt++) {
           if (await FirebaseMessaging.instance.getAPNSToken() != null) break;
