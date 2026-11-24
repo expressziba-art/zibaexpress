@@ -1,0 +1,1 @@
+App icon supplied by the owner: zibaExpress_original_transparent_1024.png. Android adaptive foreground includes safe padding; iOS icons are flattened on white. Generated with work/generate-app-icons.cjs.

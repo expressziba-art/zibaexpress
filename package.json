@@ -1,0 +1,1 @@
+{"name":"zibaexpress","private":true,"version":"0.1.0","scripts":{"test":"node --test tests/database.test.mjs"},"devDependencies":{"@electric-sql/pglite":"0.5.12"}}

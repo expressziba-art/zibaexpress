@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ZibaExpress Customer Preview (Chrome)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/demo.dart",
+      "cwd": "${workspaceFolder}",
+      "deviceId": "chrome",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--web-port",
+        "3002"
+      ]
+    },
+    {
+      "name": "ZibaExpress Customer Preview (Web Server)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/demo.dart",
+      "cwd": "${workspaceFolder}",
+      "deviceId": "web-server",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--web-hostname",
+        "127.0.0.1",
+        "--web-port",
+        "3002"
+      ]
+    }
+  ]
+}

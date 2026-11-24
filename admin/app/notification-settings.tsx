@@ -1,0 +1,12 @@
+'use client';
+import {AdminText} from './admin-language';
+
+import {useEffect,useState} from 'react';
+import type {SupabaseClient} from '@supabase/supabase-js';
+type Setting={event_key:string;label:string;description:string;enabled:boolean};
+export default function NotificationSettings({client,demo}:{client:SupabaseClient|null;demo:boolean}){
+ const [rows,setRows]=useState<Setting[]>([]),[loading,setLoading]=useState(true),[saving,setSaving]=useState<string|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ useEffect(()=>{let alive=true;if(!client||demo){setLoading(false);return;}client.from('customer_notification_settings').select('event_key,label,description,enabled').order('sort_order').then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setRows(data??[]);setLoading(false);});return()=>{alive=false;};},[client,demo]);
+ async function toggle(row:Setting){if(!client||saving)return;setSaving(row.event_key);setError('');setNotice('');try{const {error}=await client.rpc('admin_set_notification',{p_event:row.event_key,p_enabled:!row.enabled});if(error)throw error;setRows(items=>items.map(item=>item.event_key===row.event_key?{...item,enabled:!row.enabled}:item));setNotice(`${row.label} ${row.enabled?'disabled':'enabled'}.`);}catch(e){setError((e as Error).message??'Could not save. Please retry.');}finally{setSaving(null);}}
+ return <section className="panel"><span className="studio-kicker"><AdminText text="CUSTOMER COMMUNICATION"/></span><h2><AdminText text="Order notifications"/></h2><p className="muted"><AdminText text="Choose which future updates appear in the customer inbox and are queued for push delivery. Turning an update off does not change order processing or remove existing messages. Customers’ own notification preferences still apply."/></p>{loading&&<p>Loading settings…</p>}{demo&&<p>Sign in to manage notification settings.</p>}{error&&<p role="alert" className="message">{error}</p>}<p role="status">{notice}</p>{rows.map(row=><div className="notification-setting" key={row.event_key}><div><strong><AdminText text={row.label}/></strong><p className="muted"><AdminText text={row.description}/></p></div><button type="button" role="switch" aria-checked={row.enabled} aria-label={row.label} className="notification-switch" disabled={saving!==null} onClick={()=>void toggle(row)}><span/><b>{saving===row.event_key?'…':<AdminText text={row.enabled?'On':'Off'}/>}</b></button></div>)}</section>;
+}

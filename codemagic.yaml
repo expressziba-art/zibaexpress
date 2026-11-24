@@ -1,0 +1,99 @@
+# Repository root must be outputs/zibaexpress (contains mobile/, seller/, packages/).
+# Manual workflows only. No public App Store submission.
+workflows:
+  buyer-testflight:
+    name: Buyer — Private TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    working_directory: mobile
+    integrations:
+      app_store_connect: ZibaExpress Apple
+    environment:
+      flutter: 3.47.8
+      xcode: latest
+      cocoapods: default
+      groups:
+        - ziba-common-ios
+        - ziba-buyer-ios
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zibaexpress.zibaexpress
+      vars:
+        APP_DIR: mobile
+        BUNDLE_ID: com.zibaexpress.zibaexpress
+    scripts:
+      - name: Validate private client configuration
+        script: cd "$CM_BUILD_DIR" && python3 scripts/ci/prepare_ios.py
+      - name: Resolve locked packages
+        script: flutter pub get --enforce-lockfile
+      - name: Analyze
+        script: flutter analyze
+      - name: Tests
+        script: flutter test
+      - name: Prepare iOS dependencies
+        script: |
+          flutter build ios --release --no-codesign --config-only --dart-define-from-file=config/ci.ios.json
+          if [ -f ios/Podfile ]; then (cd ios && pod install); fi
+      - name: Apply signing — internal TestFlight only
+        script: xcode-project use-profiles --custom-export-options='{"testFlightInternalTestingOnly":true}'
+      - name: Build signed IPA with increasing build number
+        script: bash "$CM_BUILD_DIR/scripts/ci/build_ios.sh"
+    artifacts:
+      - mobile/build/ios/ipa/*.ipa
+      - mobile/build/ios/archive/*.xcarchive/dSYMs/*.dSYM
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - ZibaExpress Internal
+        submit_to_app_store: false
+  seller-testflight:
+    name: Seller — Private TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    working_directory: seller
+    integrations:
+      app_store_connect: ZibaExpress Apple
+    environment:
+      flutter: 3.47.8
+      xcode: latest
+      cocoapods: default
+      groups:
+        - ziba-common-ios
+        - ziba-seller-ios
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zibaexpress.zibaexpressSellers
+      vars:
+        APP_DIR: seller
+        BUNDLE_ID: com.zibaexpress.zibaexpressSellers
+    scripts:
+      - name: Validate private client configuration
+        script: cd "$CM_BUILD_DIR" && python3 scripts/ci/prepare_ios.py
+      - name: Resolve locked packages
+        script: flutter pub get --enforce-lockfile
+      - name: Analyze
+        script: flutter analyze
+      - name: Tests
+        script: flutter test
+      - name: Prepare iOS dependencies
+        script: |
+          flutter build ios --release --no-codesign --config-only --dart-define-from-file=config/ci.ios.json
+          if [ -f ios/Podfile ]; then (cd ios && pod install); fi
+      - name: Apply signing — internal TestFlight only
+        script: xcode-project use-profiles --custom-export-options='{"testFlightInternalTestingOnly":true}'
+      - name: Build signed IPA with increasing build number
+        script: bash "$CM_BUILD_DIR/scripts/ci/build_ios.sh"
+    artifacts:
+      - seller/build/ios/ipa/*.ipa
+      - seller/build/ios/archive/*.xcarchive/dSYMs/*.dSYM
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - ZibaExpress Internal
+        submit_to_app_store: false

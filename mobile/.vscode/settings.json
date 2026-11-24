@@ -1,0 +1,24 @@
+{
+  "dart.flutterSdkPath": "C:\\Users\\admin\\Documents\\Codex\\2026-10-29\\files-pasted-by-the-user-zibaexpress\\work\\flutter-sdk",
+  "dart.env": {
+    "PUB_CACHE": "C:\\Users\\admin\\Documents\\Codex\\2026-10-29\\files-pasted-by-the-user-zibaexpress\\work\\pub-cache",
+    "FLUTTER_PREBUILT_ENGINE_VERSION": "cf636b1dfb818dd6a3ff16e390e93b1a036969c8",
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "safe.directory",
+    "GIT_CONFIG_VALUE_0": "C:/Users/admin/Documents/Codex/2026-10-29/files-pasted-by-the-user-zibaexpress/work/flutter-sdk",
+    "PATH": "C:\\Users\\admin\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\git\\cmd;C:\\Users\\admin\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell;C:\\Users\\admin\\.codex\\tmp\\arg0-windows\\codex-arg0MFnNHq;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\NvDLISR;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;C:\\Users\\admin\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin;C:\\Users\\admin\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell;C:\\Users\\admin\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\admin\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\admin\\AppData\\Local\\GitHubCopilotCLI\\;C:\\Users\\admin\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\copilot-shim;C:\\Users\\admin\\AppData\\Local\\OpenAI\\Codex\\bin\\0354bc6c584f210c;C:\\Users\\admin\\AppData\\Local\\OpenAI\\Codex\\bin\\0ab0e7a8f3779036",
+    "JAVA_HOME": "C:\\Program Files\\Android\\Android Studio\\jbr",
+    "ANDROID_HOME": "C:\\Users\\admin\\AppData\\Local\\Android\\sdk"
+  },
+  "dart.flutterShowWebServerDevice": "always",
+  "terminal.integrated.env.windows": {
+    "GIT_CONFIG_KEY_0": "safe.directory",
+    "FLUTTER_PREBUILT_ENGINE_VERSION": "cf636b1dfb818dd6a3ff16e390e93b1a036969c8",
+    "GIT_CONFIG_VALUE_0": "C:/Users/admin/Documents/Codex/2026-10-29/files-pasted-by-the-user-zibaexpress/work/flutter-sdk",
+    "PATH": "C:\\Users\\admin\\Documents\\Codex\\2026-10-29\\files-pasted-by-the-user-zibaexpress\\work\\flutter-sdk\\bin;C:\\Users\\admin\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\git\\cmd;${env:PATH}",
+    "GIT_CONFIG_COUNT": "1",
+    "PUB_CACHE": "C:\\Users\\admin\\Documents\\Codex\\2026-10-29\\files-pasted-by-the-user-zibaexpress\\work\\pub-cache",
+    "JAVA_HOME": "C:\\Program Files\\Android\\Android Studio\\jbr",
+    "ANDROID_HOME": "C:\\Users\\admin\\AppData\\Local\\Android\\sdk"
+  }
+}

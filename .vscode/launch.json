@@ -1,0 +1,27 @@
+{
+  "configurations": [
+    {
+      "flutterMode": "debug",
+      "request": "launch",
+      "toolArgs": [
+        "--dart-define-from-file=../mobile/config/supabase.local.json"
+      ],
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/seller",
+      "name": "ZibaExpress seller (configured)",
+      "type": "dart"
+    },
+    {
+      "flutterMode": "debug",
+      "request": "launch",
+      "toolArgs": [
+        "--dart-define-from-file=config/supabase.local.json"
+      ],
+      "program": "lib/main.dart",
+      "cwd": "${workspaceFolder}/mobile",
+      "name": "ZibaExpress mobile (configured)",
+      "type": "dart"
+    }
+  ],
+  "version": "0.2.0"
+}

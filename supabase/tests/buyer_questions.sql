@@ -1,0 +1,37 @@
+begin;
+do $$
+declare buyer uuid:=gen_random_uuid(); seller uuid:=gen_random_uuid(); other_user uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid(); product uuid; ord uuid; q uuid; h uuid;
+begin
+ insert into auth.users(id,phone,phone_confirmed_at) select x,case when x=buyer then '+9640000000000' end,now() from unnest(array[buyer,seller,other_user,staff]) x;
+ insert into public.user_roles values(staff,'admin') on conflict(user_id) do update set role='admin';
+ insert into public.seller_applications(user_id,store_name,contact_name,phone,city,status) values(seller,'Shop','Shop Owner','07500000000','Erbil','approved');
+ insert into public.products(seller_id,slug,name,active) values(seller,seller::text,'{"en":"Graphics card"}',true) returning id into product;
+ insert into public.orders(user_id,idempotency_key,request,address,subtotal,discount,delivery_fee) values(buyer,gen_random_uuid(),'{}','{}',100,0,0) returning id into ord;
+ perform set_config('request.jwt.claim.sub',buyer::text,true);
+ q:=public.ask_buyer_question(product,'product','Has it been repaired?');
+ h:=public.ask_buyer_question(ord,'delivery','Where is the driver?');
+ perform set_config('request.jwt.claim.sub',other_user::text,true);
+ begin perform public.ask_buyer_question(ord,'refund','Test');raise exception 'Wrong order accepted';exception when others then if sqlerrm<>'Order unavailable' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',seller::text,true);
+ perform public.answer_buyer_question(q,'Original components.');
+ begin perform public.answer_buyer_question(h,'Test');raise exception 'Wrong recipient accepted';exception when others then if sqlerrm<>'Question unavailable or already answered' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ perform public.answer_buyer_question(h,'The courier is on the way.');
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',other_user::text,true);
+ assert not exists(select from public.buyer_questions where id in(q,h));
+ perform set_config('request.jwt.claim.sub',seller::text,true);
+ assert exists(select from public.buyer_questions where id=q) and not exists(select from public.buyer_questions where id=h);
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ assert exists(select from public.buyer_questions where id=h) and not exists(select from public.buyer_questions where id=q);
+ perform set_config('request.jwt.claim.sub',buyer::text,true);
+ assert (select sum(unread)=2 from public.buyer_inbox());
+ perform public.read_buyer_replies(array[q]);
+ assert (select sum(unread)=1 from public.buyer_inbox());
+ assert (select unread=1 from public.buyer_inbox() where target=ord);
+ perform public.read_buyer_replies(array[q,h]);
+ assert (select sum(unread)=0 from public.buyer_inbox());
+ assert (select answer='Original components.' from public.buyer_questions where id=q);
+ assert (select answer='The courier is on the way.' from public.buyer_questions where id=h);
+end $$;
+rollback;
