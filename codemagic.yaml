@@ -162,6 +162,6 @@ workflows:
       - name: Package and validate unsigned IPA
         script: bash "$CM_BUILD_DIR/scripts/ci/package_unsigned_ios.sh"
     artifacts:
-      - seller/build/ios/ipa/ZibaExpress-Seller-unsigned.ipa
-      - seller/build/ios/logs/*.log
+      - $CM_BUILD_DIR/seller/build/ios/ipa/*.ipa
+      - $CM_BUILD_DIR/seller/build/ios/logs/*.log
       - /tmp/xcodebuild_logs/*.log
