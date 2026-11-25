@@ -127,9 +127,9 @@ workflows:
           flutter build ios --release --no-codesign --dart-define-from-file=config/ci.ios.json 2>&1 | tee build/ios/logs/unsigned-build.log
       - name: Package and validate unsigned IPA
         script: bash "$CM_BUILD_DIR/scripts/ci/package_unsigned_ios.sh"
-     artifacts:
-      - $CM_BUILD_DIR/mobile/build/ios/ipa/*.ipa
-      - $CM_BUILD_DIR/mobile/build/ios/logs/*.log
+      artifacts:
+      - build/ios/ipa/*.ipa
+      - build/ios/logs/*.log
       - /tmp/xcodebuild_logs/*.log
 
   ios-seller-unsigned:
@@ -161,7 +161,7 @@ workflows:
           flutter build ios --release --no-codesign --dart-define-from-file=config/ci.ios.json 2>&1 | tee build/ios/logs/unsigned-build.log
       - name: Package and validate unsigned IPA
         script: bash "$CM_BUILD_DIR/scripts/ci/package_unsigned_ios.sh"
-    artifacts:
-      - $CM_BUILD_DIR/seller/build/ios/ipa/*.ipa
-      - $CM_BUILD_DIR/seller/build/ios/logs/*.log
+      artifacts:
+      - build/ios/ipa/*.ipa
+      - build/ios/logs/*.log
       - /tmp/xcodebuild_logs/*.log
