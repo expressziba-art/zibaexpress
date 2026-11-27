@@ -7,7 +7,7 @@ test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist"
 test "$(/usr/libexec/PlistBuddy -c 'Print :DTPlatformName' "$app/Info.plist")" = iphoneos
 executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
 test -x "$app/$executable"
-xcrun lipo -verify_arch arm64 "$app/$executable"
+xcrun lipo "$app/$executable" -verify_arch arm64
 test ! -d "$app/PlugIns"
 if find "$app" -name embedded.mobileprovision | grep -q .; then
   echo 'Unexpected provisioning profile in unsigned artifact'; exit 1

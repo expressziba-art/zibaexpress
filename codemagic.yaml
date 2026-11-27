@@ -1,5 +1,8 @@
-# Repository root must be outputs/zibaexpress (contains mobile/, seller/, packages/).
+
+# Repository root must be outputs/zibaexpress
+# Contains mobile/, seller/, packages/.
 # Manual workflows only. No public App Store submission.
+
 workflows:
   buyer-testflight:
     name: Buyer — Private TestFlight
@@ -49,6 +52,7 @@ workflows:
         beta_groups:
           - ZibaExpress Internal
         submit_to_app_store: false
+
   seller-testflight:
     name: Seller — Private TestFlight
     instance_type: mac_mini_m2
@@ -128,8 +132,8 @@ workflows:
       - name: Package and validate unsigned IPA
         script: bash "$CM_BUILD_DIR/scripts/ci/package_unsigned_ios.sh"
     artifacts:
-      - mobile/build/ios/ipa/ZibaExpress-Buyer-unsigned.ipa
-      - mobile/build/ios/logs/*.log
+      - build/ios/ipa/*.ipa
+      - build/ios/logs/*.log
       - /tmp/xcodebuild_logs/*.log
 
   ios-seller-unsigned:
@@ -162,6 +166,6 @@ workflows:
       - name: Package and validate unsigned IPA
         script: bash "$CM_BUILD_DIR/scripts/ci/package_unsigned_ios.sh"
     artifacts:
-      - seller/build/ios/ipa/ZibaExpress-Seller-unsigned.ipa
-      - seller/build/ios/logs/*.log
+      - build/ios/ipa/*.ipa
+      - build/ios/logs/*.log
       - /tmp/xcodebuild_logs/*.log
