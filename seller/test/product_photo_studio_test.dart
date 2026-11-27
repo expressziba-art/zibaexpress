@@ -189,6 +189,9 @@ void main() {
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
+    // Export must work even when the canvas is outside the visible viewport.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -1400));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Save'));
     for (var i = 0; i < 20 && exported == null; i++) {
       await tester.pump();

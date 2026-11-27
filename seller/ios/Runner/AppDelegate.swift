@@ -120,11 +120,15 @@ import AVFoundation
     callback?(value)
   }
   func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-    picker.dismiss(animated: true)
-    finishPhoto(nil)
+    picker.dismiss(animated: true) { self.finishPhoto(nil) }
   }
   func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-    picker.dismiss(animated: true)
+    picker.dismiss(animated: true) {
+      self.completePickedMedia(info)
+    }
+  }
+
+  private func completePickedMedia(_ info: [UIImagePickerController.InfoKey: Any]) {
     if let url = info[.mediaURL] as? URL {
       // The existing uploader accepts MP4, not QuickTime MOV.
       guard url.pathExtension.lowercased() == "mp4",
@@ -138,14 +142,29 @@ import AVFoundation
     guard let image = info[.originalImage] as? UIImage else {
       finishPhoto(FlutterError(code: "photo", message: "Cannot read photo", details: nil)); return
     }
-    // Normalize camera/HEIC orientation and bound image size before sending to Flutter.
-    let scale = min(1, 2000 / max(image.size.width, image.size.height))
+    // Use JPEG for camera/opaque photos so detailed images fit the upload limit.
+    // Preserve alpha for transparent gallery assets.
+    let scale = min(1, 1600 / max(image.size.width, image.size.height))
     let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
     let format = UIGraphicsImageRendererFormat(); format.scale = 1; format.opaque = false
     let normalized = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
-    guard let data = normalized.pngData(), data.count <= 5242880 else {
-      finishPhoto(FlutterError(code: "photo", message: "Photo must be under 5 MB", details: nil)); return
+    let alpha = image.cgImage?.alphaInfo
+    let transparent = alpha == .first || alpha == .last || alpha == .premultipliedFirst || alpha == .premultipliedLast
+    var data = transparent ? normalized.pngData() : normalized.jpegData(compressionQuality: 0.88)
+    let name = transparent ? "product.png" : "product.jpg"
+    if data == nil || data!.count > 5242880 {
+      if transparent {
+        let smaller = CGSize(width: size.width * 0.65, height: size.height * 0.65)
+        data = UIGraphicsImageRenderer(size: smaller, format: format).image { _ in
+          normalized.draw(in: CGRect(origin: .zero, size: smaller))
+        }.pngData()
+      } else {
+        data = normalized.jpegData(compressionQuality: 0.7)
+      }
     }
-    finishPhoto(["name": "product.png", "bytes": FlutterStandardTypedData(bytes: data)])
+    guard let bytes = data, bytes.count <= 5242880 else {
+      finishPhoto(FlutterError(code: "photo", message: "Could not prepare photo under 5 MB", details: nil)); return
+    }
+    finishPhoto(["name": name, "bytes": FlutterStandardTypedData(bytes: bytes)])
   }
 }

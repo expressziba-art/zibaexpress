@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -319,6 +318,86 @@ class _ProductPhotoStudioState extends State<ProductPhotoStudio> {
     ),
   };
 
+  Future<Uint8List> renderComposition() async {
+    for (final side in [1600, 1200, 900]) {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      final bounds = Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble());
+      canvas.clipRect(bounds);
+      canvas.drawRect(bounds, Paint()..color = background);
+      final decoded = <ui.Image>[];
+      Future<ui.Image> decode(Uint8List bytes) async {
+        final codec = await ui.instantiateImageCodec(
+          bytes,
+          targetWidth: 1600,
+          targetHeight: 1600,
+          allowUpscaling: false,
+        );
+        try {
+          final image = (await codec.getNextFrame()).image;
+          decoded.add(image);
+          return image;
+        } finally {
+          codec.dispose();
+        }
+      }
+
+      ui.Picture? picture;
+      ui.Image? output;
+      try {
+        if (backgroundPhoto != null) {
+          final image = await decode(backgroundPhoto!);
+          canvas.save();
+          canvas.translate(side / 2, side / 2);
+          canvas.scale(backgroundZoom);
+          canvas.translate(-side / 2, -side / 2);
+          paintImage(
+            canvas: canvas,
+            rect: bounds,
+            image: image,
+            fit: BoxFit.cover,
+          );
+          canvas.restore();
+        }
+        for (final layer in layers) {
+          final image = await decode(layer.bytes);
+          canvas.save();
+          canvas.translate(side * (.5 + layer.x), side * (.5 + layer.y));
+          canvas.rotate(layer.rotation);
+          canvas.scale(layer.scale);
+          paintImage(
+            canvas: canvas,
+            rect: Rect.fromCenter(
+              center: Offset.zero,
+              width: side.toDouble(),
+              height: side.toDouble(),
+            ),
+            image: image,
+            fit: BoxFit.contain,
+            opacity: layer.opacity,
+          );
+          canvas.restore();
+        }
+        picture = recorder.endRecording();
+        output = await picture.toImage(side, side);
+        final data = await output.toByteData(format: ui.ImageByteFormat.png);
+        if (data != null && data.lengthInBytes <= 5242880) {
+          return data.buffer.asUint8List(
+            data.offsetInBytes,
+            data.lengthInBytes,
+          );
+        }
+      } finally {
+        output?.dispose();
+        (picture ?? recorder.endRecording()).dispose();
+        for (final image in decoded) {
+          image.dispose();
+        }
+      }
+    }
+    throw StateError('Composition exceeds the photo upload limit');
+  }
+
   Future<void> save() async {
     if (busy) return;
     setState(() {
@@ -327,30 +406,20 @@ class _ProductPhotoStudioState extends State<ProductPhotoStudio> {
       error = null;
     });
     try {
-      for (final layer in layers) {
-        if (!mounted) return;
-        await precacheImage(boundedImage(layer.bytes), context);
-      }
-      if (backgroundPhoto != null && mounted) {
-        await precacheImage(boundedImage(backgroundPhoto!), context);
-      }
-      await WidgetsBinding.instance.endOfFrame;
-      if (!mounted) return;
-      final boundary =
-          canvasKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      final image = await boundary.toImage(
-        pixelRatio: 1600 / boundary.size.width,
-      );
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      if (data == null) throw StateError('Export failed');
-      if (data.lengthInBytes > 5242880) throw StateError('Export exceeds 5 MB');
-      await saveDraft();
-      if (mounted) {
-        Navigator.pop(
-          context,
-          ProductPhoto('product-studio.png', data.buffer.asUint8List()),
+      final data = await renderComposition();
+      // Local editable-draft storage must not prevent using a successfully rendered photo.
+      try {
+        await saveDraft();
+      } catch (e) {
+        debugPrint(
+          'Photo studio draft could not be persisted: ${e.runtimeType}',
         );
+      }
+      if (!mounted) return;
+      setState(() => busy = false);
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted) {
+        Navigator.pop(context, ProductPhoto('product-studio.png', data));
       }
     } catch (_) {
       if (mounted) {
